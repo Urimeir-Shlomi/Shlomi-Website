@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מרכז מדע ודעת שלומי | המרכז למחוננים ומצטיינים – שלומי והסביבה</title>
+    <!-- Google Fonts: Heebo & Rubik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        display: ['Rubik', 'Heebo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --overlay-opacity: 0.48;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            color: #F1F5F9;
+            background-color: #0b152b;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Rubik', 'Heebo', sans-serif;
+        }
+
+        /* Full-site fixed photorealistic background (iOS Safari safe) */
+        #bg-fixed-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: linear-gradient(135deg, #0b152b 0%, #1e2d4f 52%, #3b3348 100%);
+            overflow: hidden;
+        }
+
+        #bg-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
+            transition: transform 0.8s ease;
+        }
+
+        #bg-scrim-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 50% 25%, rgba(15, 23, 42, 0.12) 0%, rgba(7, 13, 28, 0.65) 100%),
+                rgba(8, 15, 32, var(--overlay-opacity));
+            transition: background 0.25s ease;
+            pointer-events: none;
+        }
+
+        /* Refined Dark Twilight Glassmorphism */
+        .glass-nav {
+            background: rgba(10, 18, 38, 0.74);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .glass-panel {
+            background: rgba(12, 22, 44, 0.74);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-card {
+            background: rgba(15, 25, 48, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(20, 33, 62, 0.88);
+            border-color: rgba(255, 255, 255, 0.28);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-input {
+            background: rgba(8, 15, 32, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #F8FAFC;
+        }
+
+        .glass-input::placeholder {
+            color: #94A3B8;
+        }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: rgba(56, 189, 248, 0.65);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+
+        /* Clean Background Peek Mode */
+        body.peek-mode main,
+        body.peek-mode #hero-content-wrap,
+        body.peek-mode footer,
+        body.peek-mode header nav,
+        body.peek-mode #floating-bg-controls {
+            opacity: 0.08;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        body.peek-mode #bg-scrim-layer {
+            background: rgba(8, 15, 32, 0.04) !important;
+        }
+        body.peek-mode #peek-restore-btn {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            display: inline-flex !important;
+        }
+
+        .edit-mode-card {
+            outline: 2px dashed rgba(129, 140, 248, 0.85);
+            outline-offset: -2px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop {
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Crisp A4 Print Stylesheet */
+        @media print {
+            #bg-fixed-layer,
+            #bg-scrim-layer,
+            #floating-bg-controls,
+            #peek-restore-btn,
+            header,
+            #hero,
+            #domains,
+            #faq,
+            #contact,
+            footer,
+            #schedule-toolbar,
+            #track-tabs-container,
+            #demo-banner,
+            #edit-mode-banner,
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+            .print-header {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 16px;
+                padding-bottom: 12px;
+                border-bottom: 2px solid #0F172A;
+                color: #0F172A !important;
+            }
+            #schedules {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .glass-panel, .glass-card {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1px solid #CBD5E1 !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+            }
+            .print-text-dark {
+                color: #0F172A !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ===================== FIXED FULL-SITE BACKGROUND ===================== -->
+    <div id="bg-fixed-layer" aria-hidden="true">
+        <img
+            id="bg-image"
+            src="watermarked_img_11148335702958026075.jpg"
+            alt=""
+            onerror="this.style.opacity='0'"
+        >
+    </div>
+    <div id="bg-scrim-layer" aria-hidden="true"></div>
+
+    <!-- Restore button when user clicks "הצג רקע נקי" -->
+    <button
+        id="peek-restore-btn"
+        type="button"
+        onclick="togglePeekMode()"
+        class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900/90 border border-white/25 text-white text-sm font-bold shadow-2xl hover:bg-slate-800 transition-all no-print"
+    >
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        הצג את האתר בחזרה
+    </button>
+
+    <!-- ===================== STICKY GLASS HEADER ===================== -->
+    <header class="sticky top-0 z-40 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Brand Logo -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-indigo-500/90 via-sky-500/90 to-amber-400/90 flex items-center justify-center shadow-lg shadow-indigo-900/40 ring-1 ring-white/25 group-hover:scale-105 transition-transform">
+                        <!-- Atom / Orbital Ring + Planet Emblem -->
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-24 12 12)"/>
+                            <circle cx="12" cy="12" r="3.6" fill="white" fill-opacity="0.92" stroke="none"/>
+                            <circle cx="19.5" cy="8.5" r="1.4" fill="#FDE68A" stroke="none"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-bold text-base md:text-lg text-white leading-tight drop-shadow-sm">מרכז מדע ודעת שלומי</span>
+                        <span class="text-[11px] md:text-xs font-medium text-sky-200/85">המרכז למחוננים ומצטיינים – שלומי והסביבה</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-1" aria-label="ניווט ראשי">
+                    <a href="#hero" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">ראשי</a>
+                    <a href="#schedules" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-amber-300 bg-amber-400/10 border border-amber-300/25 hover:bg-amber-400/20 transition-colors">מערכות שעות</a>
+                    <a href="#domains" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">תחומי דעת</a>
+                    <a href="#faq" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">שאלות נפוצות</a>
+                    <a href="#contact" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">יצירת קשר</a>
+                    <button type="button" onclick="window.print()" class="mr-2 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        הדפס מערכת
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" class="lg:hidden p-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition-colors">
+                    <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-white/15 bg-slate-950/95 backdrop-blur-xl px-4 pt-2 pb-4 space-y-1">
+            <a href="#hero" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">ראשי</a>
+            <a href="#schedules" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-bold text-amber-300 bg-amber-400/10">מערכות שעות</a>
+            <a href="#domains" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">תחומי דעת</a>
+            <a href="#faq" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">שאלות נפוצות</a>
+            <a href="#contact" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">יצירת קשר</a>
+            <button type="button" onclick="window.print()" class="w-full text-right px-4 py-3 rounded-xl text-sm font-semibold text-white bg-white/10 hover:bg-white/20">הדפס מערכת</button>
+        </div>
+    </header>
+
+    <!-- ===================== DISCREET FLOATING BACKGROUND CONTROLS ===================== -->
+    <div id="floating-bg-controls" class="fixed bottom-4 left-4 z-30 no-print">
+        <div class="glass-panel rounded-2xl p-2 flex items-center gap-2 text-xs">
+            <label for="bg-file-input" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 font-semibold transition-colors whitespace-nowrap" title="העלה או שנה את תמונת הרקע">
+                <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="hidden sm:inline">שנה/העלה תמונת רקע</span>
+                <span class="sm:hidden">רקע</span>
+            </label>
+            <input id="bg-file-input" type="file" accept="image/*" class="hidden" onchange="handleBgUpload(event)">
+
+            <div class="hidden md:flex items-center gap-2 pl-2 border-r border-white/15 pr-2">
+                <span class="text-slate-300 font-medium">הצללה</span>
+                <input id="scrim-slider" type="range" min="10" max="80" value="48" oninput="updateScrimOpacity(this.value)" aria-label="עוצמת הצללת רקע" class="w-20 accent-amber-400 cursor-pointer">
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== HERO SECTION ===================== -->
+    <section id="hero" class="relative min-h-[82vh] flex flex-col justify-center py-12 md:py-20">
+        <div id="hero-content-wrap" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full transition-opacity duration-300">
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/65 backdrop-blur-md border border-white/20 text-sky-100 text-xs sm:text-sm font-medium mb-5 shadow-lg">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    ברוכים הבאים למצפה הסקרנות · שנת הלימודים תשפ"ז
+                </div>
+
+                <h1 class="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.18] mb-5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    מרכז מדע ודעת שלומי
+                    <span class="block text-xl sm:text-2xl md:text-3xl font-bold text-amber-300 mt-2">
+                        המרכז למחוננים ומצטיינים – שלומי והסביבה
+                    </span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-100/95 leading-relaxed max-w-2xl mx-auto mb-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+                    מרחב למידה מעורר השראה המחבר בין מדעים, אסטרונומיה, חשיבה מתמטית, טכנולוגיה ואומנות — ופורטל נגיש ומסודר לכל מערכות השעות השבועיות.
+                </p>
+
+                <!-- Quick CTA buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
+                    <a href="#schedules" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-amber-900/40 transition-all">
+                        צפייה במערכות השעות
+                    </a>
+                    <button type="button" onclick="jumpToWeekly()" class="px-6 py-3 rounded-2xl bg-slate-900/70 hover:bg-slate-800/80 backdrop-blur-md text-white border border-white/25 font-display font-semibold text-sm sm:text-base transition-all">
+                        מבט שבועי מרוכז
+                    </button>
+                    <button type="button" onclick="togglePeekMode()" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-slate-100 border border-white/20 text-sm font-medium transition-all" title="הסתר זמנית את הכרטיסים כדי לראות את כל התמונה">
+                        <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        הצג רקע נקי
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick-Jump Track Cards -->
+            <div class="max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <button type="button" onclick="jumpToTrack('excellent')" class="group glass-card rounded-2xl p-4 text-right border-r-4 border-r-amber-400">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-display font-bold text-white text-base">מצטיינים</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]"></span>
+                        </div>
+                        <span class="block text-xs font-medium text-amber-200">יום ראשון אחה"צ · 15:30–18:45</span>
+                    </button>
+
+                    <button type="button" onclick="jumpToTrack('gifted_gd')" class="group glass-card rounded-2xl p-4 text-right border-r-4 border-r-sky-400">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-display font-bold text-white text-base">מחוננים ג'-ד'</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+                        </div>
+                        <span class="block text-xs font-medium text-sky-200">יום שני בוקר · 08:15–13:30</span>
+                    </button>
+
+                    <button type="button" onclick="jumpToTrack('gifted_hv')" class="group glass-card rounded-2xl p-4 text-right border-r-4 border-r-emerald-400">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-display font-bold text-white text-base">מחוננים ה'-ו'</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]"></span>
+                        </div>
+                        <span class="block text-xs font-medium text-emerald-200">יום רביעי בוקר · 08:15–13:30</span>
+                    </button>
+
+                    <button type="button" onclick="jumpToTrack('gifted_jh')" class="group glass-card rounded-2xl p-4 text-right border-r-4 border-r-indigo-400">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-display font-bold text-white text-base">מחוננים חטיבה</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shadow-[0_0_10px_#818cf8]"></span>
+                        </div>
+                        <span class="block text-xs font-medium text-indigo-200">יום חמישי בוקר · 08:15–13:30</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <main class="flex-1 transition-opacity duration-300">
+
+        <!-- ===================== INTERACTIVE SCHEDULE PORTAL ===================== -->
+        <section id="schedules" class="py-12 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8">
+                <!-- Header & View Mode Switcher -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 no-print">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-bold mb-2.5">
+                            מערכת לדוגמה – ניתנת לעריכה
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-1.5">פורטל מערכות שעות</h2>
+                        <p class="text-slate-300 text-sm sm:text-base">בחרו מסלול, סננו לפי תחום דעת או חפשו קורס ומורה. לחיצה על שיעור פותחת את פרטיו המלאים.</p>
+                    </div>
+
+                    <div class="inline-flex p-1 rounded-xl bg-slate-950/60 border border-white/15 self-start md:self-auto">
+                        <button id="view-single-btn" type="button" onclick="setViewMode('single')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm">
+                            לפי מסלול
+                        </button>
+                        <button id="view-weekly-btn" type="button" onclick="setViewMode('weekly')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all">
+                            מבט שבועי מרוכז
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Print-only formal header -->
+                <div class="hidden print-header">
+                    <div>
+                        <div class="text-xs font-bold text-slate-600">מרכז מדע ודעת שלומי – המרכז למחוננים ומצטיינים – שלומי והסביבה</div>
+                        <h1 id="print-title" class="text-2xl font-bold text-slate-900 mt-1">מערכת שעות</h1>
+                        <p id="print-subtitle" class="text-sm text-slate-600 mt-0.5">שנת הלימודים תשפ"ז</p>
+                    </div>
+                    <div class="text-left text-xs text-slate-500">
+                        <div>שלומי והסביבה</div>
+                        <div>הודפס מפורטל המרכז</div>
+                    </div>
+                </div>
+
+                <!-- Saved indicator note -->
+                <div id="demo-banner" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 mb-5 no-print">
+                    <span>💡 כל שינוי שתבצעו במצב העריכה המהירה נשמר אוטומטית בדפדפן שלכם.</span>
+                    <span id="saved-status-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-semibold">
+                        ✓ נשמר בדפדפן
+                    </span>
+                </div>
+
+                <!-- Track Tabs -->
+                <div id="track-tabs-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5 no-print"></div>
+
+                <!-- Toolbar: Search, Filters, Edit Mode, Add, Reset, Clear -->
+                <div id="schedule-toolbar" class="bg-slate-950/45 rounded-2xl border border-white/10 p-3.5 sm:p-4 mb-6 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap flex-1">
+                        <!-- Search -->
+                        <div class="relative flex-1 min-w-[200px] max-w-xs">
+                            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input id="search-input" type="search" oninput="applyFilters()" placeholder="חיפוש קורס, מורה או חדר..." aria-label="חיפוש קורס, מורה או חדר" class="glass-input w-full pr-9 pl-3 py-2 text-sm rounded-xl">
+                        </div>
+
+                        <!-- Domain Filter -->
+                        <select id="subject-filter" onchange="applyFilters()" aria-label="סינון לפי תחום דעת" class="glass-input text-sm font-medium rounded-xl px-3 py-2">
+                            <option value="all" class="bg-slate-900">כל תחומי הדעת</option>
+                            <option value="אסטרונומיה וחלל" class="bg-slate-900">אסטרונומיה וחלל</option>
+                            <option value="מדעים וטבע" class="bg-slate-900">מדעים וטבע</option>
+                            <option value="טכנולוגיה ורובוטיקה" class="bg-slate-900">טכנולוגיה ורובוטיקה</option>
+                            <option value="מתמטיקה וחשיבה" class="bg-slate-900">מתמטיקה וחשיבה</option>
+                            <option value="אומנות ויצירה" class="bg-slate-900">אומנות ויצירה</option>
+                            <option value="רוח ויצירה" class="bg-slate-900">רוח ויצירה</option>
+                        </select>
+
+                        <!-- Group Filter -->
+                        <select id="group-filter" onchange="applyFilters()" aria-label="סינון לפי קבוצה" class="glass-input text-sm font-medium rounded-xl px-3 py-2">
+                            <option value="all" class="bg-slate-900">כל הקבוצות</option>
+                        </select>
+
+                        <button type="button" onclick="clearFilters()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors">
+                            נקה סינון
+                        </button>
+                    </div>
+
+                    <!-- Edit Actions -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="edit-mode-btn" type="button" onclick="toggleEditMode()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-indigo-400/40 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/35 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <span id="edit-mode-label">מצב עריכה מהירה</span>
+                        </button>
+
+                        <button id="add-lesson-btn" type="button" onclick="openAddLessonModal()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-all">
+                            + הוספת שיעור חדש
+                        </button>
+
+                        <button id="reset-data-btn" type="button" onclick="confirmResetData()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-rose-400/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25 transition-all">
+                            שחזור לברירת מחדל
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Edit Mode Active Banner -->
+                <div id="edit-mode-banner" class="hidden mb-5 px-4 py-3 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-100 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
+                    <span><strong>מצב עריכה פעיל:</strong> לחצו על כל שיעור לעריכה או מחיקה, או לחצו על "הוספת שיעור חדש".</span>
+                    <button type="button" onclick="toggleEditMode()" class="px-3 py-1 rounded-lg bg-indigo-500 text-white text-xs font-bold hover:bg-indigo-400 self-start sm:self-auto">סיום עריכה</button>
+                </div>
+
+                <!-- Dynamic Schedule Area -->
+                <div id="schedule-content"></div>
+            </div>
+        </section>
+
+        <!-- ===================== INTERDISCIPLINARY DOMAINS ===================== -->
+        <section id="domains" class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-white drop-shadow mb-2">מדע, חלל, דעת ואומנות</h2>
+                <p class="text-slate-200/90 text-sm sm:text-base drop-shadow">ארבעת עמודי התווך הבין-תחומיים המלווים את התלמידים במרכז מדע ודעת שלומי.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-25 12 12)"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">אסטרונומיה ומדעי החלל</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">תצפיות, חקר מערכת השמש, כוכבי לכת, אסטרופיזיקה ושימוש בטלסקופים ומודלים.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 17.5A2 2 0 007 20.5h10a2 2 0 001.8-3L14 8.5V3"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">מדעי הטבע והניסוי</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">כימיה ניסויית, מיקרוסקופיה, ביולוגיה וחקר סביבתי במעבדה פעילה ומסקרנת.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">חשיבה מתמטית וטכנולוגיה</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">מתמטיקה חווייתית, הצפנה, רובוטיקה, תכנות פייתון ובינה מלאכותית יישומית.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">אומנות, עיצוב ודעת</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">ציור ואיור מדעי, אנימציה, פילוסופיה, רטוריקה ופיתוח ביטוי אישי ויצירתי.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== PARENT FAQ ACCORDION ===================== -->
+        <section id="faq" class="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8">
+                <div class="text-center mb-8">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-2">שאלות נפוצות להורים</h2>
+                    <p class="text-slate-300 text-sm sm:text-base">מידע שימושי על ההתנהלות השוטפת במרכז מדע ודעת שלומי.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="rounded-2xl border border-white/12 bg-slate-950/45 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-5 py-4 text-right flex items-center justify-between gap-4 font-display font-semibold text-white hover:bg-white/5 transition-colors">
+                            <span>איך עובד יום השליפה למחוננים?</span>
+                            <svg class="w-5 h-5 text-amber-300 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-4 pt-2 text-sm text-slate-300 leading-relaxed border-t border-white/10">
+                            ביום השליפה (שני לג'-ד', רביעי לה'-ו', חמישי לחטיבה) התלמידים מגיעים למרכז מדע ודעת שלומי במקום יום הלימודים הרגיל. בהתאם להנחיות משרד החינוך, הם פטורים מהשלמת עבודות כיתה מאותו יום, למעט מטלות חיוניות בתיאום עם מחנכת הכיתה.
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-white/12 bg-slate-950/45 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-5 py-4 text-right flex items-center justify-between gap-4 font-display font-semibold text-white hover:bg-white/5 transition-colors">
+                            <span>מתי מתקיימת פעילות המצטיינים?</span>
+                            <svg class="w-5 h-5 text-amber-300 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-4 pt-2 text-sm text-slate-300 leading-relaxed border-t border-white/10">
+                            תוכנית המצטיינים פועלת ביום ראשון אחר הצהריים (15:30–18:45) מעבר לשעות הלימודים ומציעה קורסי העשרה מגוונים בתחומי המדעים, המתמטיקה, הטכנולוגיה והאומנות.
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-white/12 bg-slate-950/45 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-5 py-4 text-right flex items-center justify-between gap-4 font-display font-semibold text-white hover:bg-white/5 transition-colors">
+                            <span>מה לגבי הסעות ונגישות באזור שלומי?</span>
+                            <svg class="w-5 h-5 text-amber-300 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-4 pt-2 text-sm text-slate-300 leading-relaxed border-t border-white/10">
+                            ההגעה למרכז מתבצעת באופן עצמאי או דרך מערך ההסעות האזורי ליישובי הסביבה (בכפוף לזכאות ולרשות המקומית). תחנות ושעות האיסוף נשלחות להורים לפני פתיחת השנה.
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-white/12 bg-slate-950/45 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-5 py-4 text-right flex items-center justify-between gap-4 font-display font-semibold text-white hover:bg-white/5 transition-colors">
+                            <span>איזה ציוד נדרש וכיצד מקבלים עדכוני מערכת?</span>
+                            <svg class="w-5 h-5 text-amber-300 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-4 pt-2 text-sm text-slate-300 leading-relaxed border-t border-white/10">
+                            מומלץ להגיע עם קלמר, מחברת אישית, בקבוק מים וארוחת בוקר/אחה"צ קלה. כל עדכוני המערכת והודעות על ימי שיא מתפרסמים כאן בפורטל ובקבוצות העדכון הרשמיות.
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-white/12 bg-slate-950/45 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-5 py-4 text-right flex items-center justify-between gap-4 font-display font-semibold text-white hover:bg-white/5 transition-colors">
+                            <span>כיצד מתבצעים הרישום ויצירת הקשר?</span>
+                            <svg class="w-5 h-5 text-amber-300 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-4 pt-2 text-sm text-slate-300 leading-relaxed border-t border-white/10">
+                            תלמידים שאותרו כמחוננים או מצטיינים מוזמנים לפנות למזכירות מרכז מדע ודעת שלומי דרך טופס יצירת הקשר שלהלן או בטלפון המרכז להשלמת הרישום ובחירת הקורסים.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== CONTACT SECTION ===================== -->
+        <section id="contact" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Info -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-2">יצירת קשר</h2>
+                        <p class="text-sm text-slate-300">נשמח לענות על כל שאלה בנוגע למערכות השעות, הרישום והפעילות במרכז מדע ודעת שלומי.</p>
+                    </div>
+                    <div class="space-y-3.5 text-sm">
+                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <span class="w-9 h-9 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center shrink-0">📍</span>
+                            <div>
+                                <div class="text-xs text-slate-400">כתובת המרכז (ניתן לעדכון)</div>
+                                <div class="font-semibold text-white">קריית החינוך, שלומי</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <span class="w-9 h-9 rounded-xl bg-sky-400/15 text-sky-300 flex items-center justify-center shrink-0">📞</span>
+                            <div>
+                                <div class="text-xs text-slate-400">טלפון מזכירות (לדוגמה)</div>
+                                <div class="font-semibold text-white">04-000-0000</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0">✉️</span>
+                            <div>
+                                <div class="text-xs text-slate-400">דוא"ל המרכז (לדוגמה)</div>
+                                <div class="font-semibold text-white">office@mada-veda-shlomi.org.il</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="lg:col-span-7">
+                    <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="c-name" class="block text-xs font-semibold text-slate-300 mb-1.5">שם מלא *</label>
+                                <input id="c-name" type="text" required placeholder="שם ההורה או התלמיד" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label for="c-phone" class="block text-xs font-semibold text-slate-300 mb-1.5">טלפון או דוא"ל *</label>
+                                <input id="c-phone" type="text" required placeholder="050-0000000" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="c-track" class="block text-xs font-semibold text-slate-300 mb-1.5">מסלול</label>
+                            <select id="c-track" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+                                <option value="כללי" class="bg-slate-900">פנייה כללית</option>
+                                <option value="מצטיינים" class="bg-slate-900">מצטיינים (יום ראשון אחה"צ)</option>
+                                <option value="מחוננים ג'-ד'" class="bg-slate-900">מחוננים ג'-ד' (יום שני בוקר)</option>
+                                <option value="מחוננים ה'-ו'" class="bg-slate-900">מחוננים ה'-ו' (יום רביעי בוקר)</option>
+                                <option value="מחוננים חטיבה" class="bg-slate-900">מחוננים חטיבה (יום חמישי בוקר)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="c-msg" class="block text-xs font-semibold text-slate-300 mb-1.5">תוכן ההודעה *</label>
+                            <textarea id="c-msg" rows="3" required placeholder="כתבו כאן את פנייתכם..." class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm shadow-lg transition-colors">
+                            שליחת הודעה
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="glass-nav mt-8 py-8 text-center text-xs sm:text-sm text-slate-300 no-print">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="font-display font-bold text-white">מרכז מדע ודעת שלומי</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-400">המרכז למחוננים ומצטיינים – שלומי והסביבה</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#schedules" class="hover:text-white transition-colors">מערכות שעות</a>
+                <a href="#domains" class="hover:text-white transition-colors">תחומי דעת</a>
+                <button type="button" onclick="window.print()" class="hover:text-amber-300 transition-colors">הדפס מערכת</button>
+            </div>
+            <p class="text-slate-400">© 2026 כל הזכויות שמורות</p>
+        </div>
+    </footer>
+
+    <!-- ===================== LESSON DETAIL / EDIT / ADD MODAL ===================== -->
+    <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm no-print" onclick="if(event.target===this) closeModal()">
+        <div class="modal-pop glass-panel w-full max-w-lg rounded-3xl overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-course-title">
+            <div id="modal-accent-bar" class="h-2 bg-amber-400"></div>
+
+            <!-- View Mode -->
+            <div id="modal-view-content" class="p-6 sm:p-7">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap mb-2">
+                            <span id="modal-track-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">מסלול</span>
+                            <span id="modal-domain-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-slate-200 border border-white/15">תחום</span>
+                        </div>
+                        <h3 id="modal-course-title" class="font-display text-2xl font-bold text-white"></h3>
+                    </div>
+                    <button type="button" onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10" aria-label="סגור">✕</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 bg-slate-950/55 rounded-2xl p-4 border border-white/10 mb-5 text-sm">
+                    <div><span class="block text-xs text-slate-400">שעה</span><span id="modal-time" class="font-bold text-white"></span></div>
+                    <div><span class="block text-xs text-slate-400">קבוצה</span><span id="modal-group" class="font-bold text-white"></span></div>
+                    <div><span class="block text-xs text-slate-400">מורה / מרצה</span><span id="modal-teacher" class="font-bold text-white"></span></div>
+                    <div><span class="block text-xs text-slate-400">חדר / מעבדה</span><span id="modal-room" class="font-bold text-white"></span></div>
+                </div>
+
+                <p id="modal-desc" class="text-sm text-slate-200 leading-relaxed mb-6"></p>
+
+                <div class="flex items-center justify-between gap-3">
+                    <button type="button" onclick="switchModalToEdit()" class="px-4 py-2 rounded-xl text-sm font-bold text-indigo-200 bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/30 transition-colors">עריכת שיעור</button>
+                    <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-200 transition-colors">סגירה</button>
+                </div>
+            </div>
+
+            <!-- Edit / Add Form -->
+            <form id="modal-edit-form" onsubmit="saveCourseForm(event)" class="hidden p-6 sm:p-7 space-y-3.5">
+                <div class="flex items-center justify-between mb-1">
+                    <h3 id="modal-form-heading" class="font-display text-xl font-bold text-white">עריכת שיעור</h3>
+                    <button type="button" onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-white" aria-label="סגור">✕</button>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">שם הקורס *</label>
+                    <input id="edit-title" type="text" required class="glass-input w-full rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">שעות *</label>
+                        <input id="edit-time" type="text" required placeholder="08:15–09:00" class="glass-input w-full rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">חדר / מעבדה *</label>
+                        <input id="edit-room" type="text" required class="glass-input w-full rounded-xl px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">מורה / מרצה *</label>
+                        <input id="edit-teacher" type="text" required class="glass-input w-full rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">תחום דעת</label>
+                        <select id="edit-domain" class="glass-input w-full rounded-xl px-3 py-2 text-sm">
+                            <option value="אסטרונומיה וחלל" class="bg-slate-900">אסטרונומיה וחלל</option>
+                            <option value="מדעים וטבע" class="bg-slate-900">מדעים וטבע</option>
+                            <option value="טכנולוגיה ורובוטיקה" class="bg-slate-900">טכנולוגיה ורובוטיקה</option>
+                            <option value="מתמטיקה וחשיבה" class="bg-slate-900">מתמטיקה וחשיבה</option>
+                            <option value="אומנות ויצירה" class="bg-slate-900">אומנות ויצירה</option>
+                            <option value="רוח ויצירה" class="bg-slate-900">רוח ויצירה</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="edit-group-wrapper">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">קבוצה</label>
+                    <select id="edit-group" class="glass-input w-full rounded-xl px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">תיאור</label>
+                    <textarea id="edit-desc" rows="2" class="glass-input w-full rounded-xl px-3 py-2 text-sm"></textarea>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button id="delete-lesson-btn" type="button" onclick="confirmDeleteInline()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-rose-200 bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30">מחיקת שיעור</button>
+                    <div class="flex items-center gap-2 mr-auto">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10">ביטול</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 hover:bg-amber-400">שמירה</button>
+                    </div>
+                </div>
+                <div id="inline-delete-confirm" class="hidden pt-2 border-t border-white/10 flex items-center justify-between text-xs text-rose-200">
+                    <span>בטוח שברצונך למחוק שיעור זה?</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="document.getElementById('inline-delete-confirm').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white/10 text-white">לא</button>
+                        <button type="button" onclick="executeDeleteLesson()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">כן, מחק</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Modal -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm no-print">
+        <div class="modal-pop glass-panel w-full max-w-sm rounded-2xl p-6 text-center">
+            <h3 class="font-display text-lg font-bold text-white mb-2">שחזור לברירת מחדל?</h3>
+            <p class="text-sm text-slate-300 mb-5">כל העריכות יאופסו ויוחזרו לנתוני הדוגמה.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-200 bg-white/10 hover:bg-white/20">ביטול</button>
+                <button type="button" onclick="executeResetData()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500">שחזר הכל</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900/95 border border-white/20 text-white text-sm font-semibold shadow-2xl no-print"></div>
+
+    <!-- ===================== SCRIPT ===================== -->
+    <script>
+        const STORAGE_KEY = 'merkaz_mada_veda_shlomi_schedules';
+
+        const TRACK_META = {
+            excellent: {
+                id: 'excellent', name: 'מצטיינים', dayLabel: 'יום ראשון אחה"צ', shortDay: 'ראשון אחה"צ', hours: '15:30–18:45',
+                groups: ['קבוצה א\' (ג\'-ד\')', 'קבוצה ב\' (ה\'-ו\')'],
+                accent: '#f59e0b', dot: 'bg-amber-400', badge: 'bg-amber-400/20 text-amber-200 border-amber-300/30',
+                tabActive: 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-900/30',
+                tabIdle: 'bg-white/5 text-amber-100 border-white/15 hover:bg-amber-400/15'
+            },
+            gifted_gd: {
+                id: 'gifted_gd', name: 'מחוננים ג\'-ד\'', dayLabel: 'יום שני בבוקר', shortDay: 'שני בוקר', hours: '08:15–13:30',
+                groups: ['כיתה ג\'', 'כיתה ד\''],
+                accent: '#38bdf8', dot: 'bg-sky-400', badge: 'bg-sky-400/20 text-sky-200 border-sky-300/30',
+                tabActive: 'bg-sky-500 text-slate-950 border-sky-400 shadow-lg shadow-sky-900/30',
+                tabIdle: 'bg-white/5 text-sky-100 border-white/15 hover:bg-sky-400/15'
+            },
+            gifted_hv: {
+                id: 'gifted_hv', name: 'מחוננים ה\'-ו\'', dayLabel: 'יום רביעי בבוקר', shortDay: 'רביעי בוקר', hours: '08:15–13:30',
+                groups: ['כיתה ה\'', 'כיתה ו\''],
+                accent: '#10b981', dot: 'bg-emerald-400', badge: 'bg-emerald-400/20 text-emerald-200 border-emerald-300/30',
+                tabActive: 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-900/30',
+                tabIdle: 'bg-white/5 text-emerald-100 border-white/15 hover:bg-emerald-400/15'
+            },
+            gifted_jh: {
+                id: 'gifted_jh', name: 'מחוננים חטיבה', dayLabel: 'יום חמישי בבוקר', shortDay: 'חמישי בוקר', hours: '08:15–13:30',
+                groups: ['ז\'-ח\'', 'ט\''],
+                accent: '#818cf8', dot: 'bg-indigo-400', badge: 'bg-indigo-400/20 text-indigo-200 border-indigo-300/30',
+                tabActive: 'bg-indigo-500 text-white border-indigo-400 shadow-lg shadow-indigo-900/30',
+                tabIdle: 'bg-white/5 text-indigo-100 border-white/15 hover:bg-indigo-400/15'
+            }
+        };
+
+        const DEFAULT_SCHEDULES = {
+            excellent: [
+                {
+                    type: 'lesson', label: 'שיעור 1', time: '15:30–16:25',
+                    items: {
+                        "קבוצה א' (ג'-ד')": { id: 'ex1', title: 'אסטרונומיה ומערכת השמש', teacher: 'ד"ר דנה כהן', room: 'מצפה 1', domain: 'אסטרונומיה וחלל', desc: 'היכרות עם כוכבי הלכת, שבתאי וטבעותיו, ומודלים של מערכת השמש.' },
+                        "קבוצה ב' (ה'-ו')": { id: 'ex2', title: 'רובוטיקה ואלקטרוניקה', teacher: 'רון לוי', room: 'מעבדת רובוטיקה', domain: 'טכנולוגיה ורובוטיקה', desc: 'בניית רובוטים עם חיישנים ומעגלים חשמליים לפתרון אתגרים.' }
+                    }
+                },
+                {
+                    type: 'lesson', label: 'שיעור 2', time: '16:30–17:25',
+                    items: {
+                        "קבוצה א' (ג'-ד')": { id: 'ex3', title: 'מתמטיקה חווייתית והצפנה', teacher: 'יואב אברהמי', room: 'חדר 104', domain: 'מתמטיקה וחשיבה', desc: 'פיצוח צפנים, חידות היגיון ומשחקי חשיבה יצירתית.' },
+                        "קבוצה ב' (ה'-ו')": { id: 'ex4', title: 'איור מדעי ואומנות דיגיטלית', teacher: 'שירה אלון', room: 'סטודיו', domain: 'אומנות ויצירה', desc: 'שילוב של ציור, צבעי מים והדמיה של גלקסיות וטבע.' }
+                    }
+                },
+                { type: 'break', label: 'הפסקת ביניים ורענון', time: '17:25–17:45' },
+                {
+                    type: 'lesson', label: 'שיעור 3', time: '17:45–18:45',
+                    items: {
+                        "קבוצה א' (ג'-ד')": { id: 'ex5', title: 'איור מדעי ואומנות דיגיטלית', teacher: 'שירה אלון', room: 'סטודיו', domain: 'אומנות ויצירה', desc: 'יצירת סרטוני סטופ-מושן ואיורי חלל וטבע.' },
+                        "קבוצה ב' (ה'-ו')": { id: 'ex6', title: 'אסטרונומיה ומערכת השמש', teacher: 'ד"ר דנה כהן', room: 'מצפה 1', domain: 'אסטרונומיה וחלל', desc: 'עבודה עם טלסקופים ותכנון משימת מחקר למאדים.' }
+                    }
+                }
+            ],
+            gifted_gd: [
+                {
+                    type: 'lesson', label: 'שיעור 1', time: '08:15–09:05',
+                    items: {
+                        "כיתה ג'": { id: 'gd1', title: 'כימיה ניסויית ומיקרוסקופיה', teacher: 'ד"ר יעל מזרחי', room: 'מעבדה 1', domain: 'מדעים וטבע', desc: 'ניסויים בטוחים וצבעוניים וצפייה במבנה הטבע תחת המיקרוסקופ.' },
+                        "כיתה ד'": { id: 'gd2', title: 'מתמטיקה וחשיבה לוגית', teacher: 'ארז גלעד', room: 'חדר 201', domain: 'מתמטיקה וחשיבה', desc: 'גיאומטריה משחקית ואסטרטגיות לפתרון בעיות.' }
+                    }
+                },
+                {
+                    type: 'lesson', label: 'שיעור 2', time: '09:10–10:00',
+                    items: {
+                        "כיתה ג'": { id: 'gd3', title: 'מתמטיקה וחשיבה לוגית', teacher: 'ארז גלעד', room: 'חדר 201', domain: 'מתמטיקה וחשיבה', desc: 'חידות מספרים, צפנים ומשחקי חשיבה.' },
+                        "כיתה ד'": { id: 'gd4', title: 'כימיה ניסויית ומיקרוסקופיה', teacher: 'ד"ר יעל מזרחי', room: 'מעבדה 1', domain: 'מדעים וטבע', desc: 'תגובות כימיות וחקר סביבתי במעבדה.' }
+                    }
+                },
+                { type: 'break', label: 'הפסקת אוכל ומנוחה', time: '10:00–10:30' },
+                {
+                    type: 'lesson', label: 'שיעור 3', time: '10:30–11:20',
+                    items: {
+                        "כיתה ג'": { id: 'gd5', title: 'פילוסופיה צעירה ורטוריקה', teacher: 'נועה ברק', room: 'ספרייה', domain: 'רוח ויצירה', desc: 'שאלות גדולות, הקשבה ותרבות דיון.' },
+                        "כיתה ד'": { id: 'gd6', title: 'רובוטיקה ותכנות צעיר', teacher: 'תומר קליין', room: 'מעבדת מחשבים', domain: 'טכנולוגיה ורובוטיקה', desc: 'הרכבת רובוטים ותכנות צעדים ראשונים.' }
+                    }
+                },
+                {
+                    type: 'lesson', label: 'שיעור 4–5', time: '11:30–13:30',
+                    items: {
+                        "כיתה ג'": { id: 'gd7', title: 'סטודיו לאומנות החלל', teacher: 'שירה אלון', room: 'סטודיו', domain: 'אומנות ויצירה', desc: 'ציור גלקסיות ופיסול פלנטות במגוון חומרים.' },
+                        "כיתה ד'": { id: 'gd8', title: 'אסטרונומיה ומסע לירח', teacher: 'ד"ר דנה כהן', room: 'מצפה 1', domain: 'אסטרונומיה וחלל', desc: 'הבנת כוח המשיכה ותכנון חלליות.' }
+                    }
+                }
+            ],
+            gifted_hv: [
+                {
+                    type: 'lesson', label: 'שיעור 1', time: '08:15–09:05',
+                    items: {
+                        "כיתה ה'": { id: 'hv1', title: 'תכנות פייתון ובינה מלאכותית', teacher: 'עידן לוי', room: 'מעבדת מחשבים', domain: 'טכנולוגיה ורובוטיקה', desc: 'כתיבת קוד בפייתון והיכרות מעשית עם AI.' },
+                        "כיתה ו'": { id: 'hv2', title: 'ביוטכנולוגיה וחקר החיים', teacher: 'ד"ר מאיה פרץ', room: 'מעבדה 2', domain: 'מדעים וטבע', desc: 'הפקת דנ"א ויישומים מדעיים ברפואה.' }
+                    }
+                },
+                {
+                    type: 'lesson', label: 'שיעור 2', time: '09:10–10:00',
+                    items: {
+                        "כיתה ה'": { id: 'hv3', title: 'ביוטכנולוגיה וחקר החיים', teacher: 'ד"ר מאיה פרץ', room: 'מעבדה 2', domain: 'מדעים וטבע', desc: 'מעבדת חקר וניתוח ממצאים מדעיים.' },
+                        "כיתה ו'": { id: 'hv4', title: 'יזמות, דיבייט ורוח', teacher: 'רותם הלוי', room: 'חדר 302', domain: 'רוח ויצירה', desc: 'בניית טיעון משכנע ויזמות חברתית.' }
+                    }
+                },
+                { type: 'break', label: 'הפסקת אוכל ומנוחה', time: '10:00–10:30' },
+                {
+                    type: 'lesson', label: 'שיעור 3–4', time: '10:30–12:15',
+                    items: {
+                        "כיתה ה'": { id: 'hv5', title: 'הצפנה ותורת המשחקים', teacher: 'ארז גלעד', room: 'חדר 203', domain: 'מתמטיקה וחשיבה', desc: 'קריפטוגרפיה ואתגרי חשיבה תלת-ממדית.' },
+                        "כיתה ו'": { id: 'hv6', title: 'אסטרופיזיקה וטלסקופים', teacher: 'ד"ר דנה כהן', room: 'מצפה 1', domain: 'אסטרונומיה וחלל', desc: 'חקר כוכבים רחוקים וקרינת אור.' }
+                    }
+                },
+                {
+                    type: 'lesson', label: 'שיעור 5', time: '12:20–13:30',
+                    items: {
+                        "כיתה ה'": { id: 'hv7', title: 'עיצוב ואיור בוטני-מדעי', teacher: 'גלית כרמלי', room: 'סטודיו', domain: 'אומנות ויצירה', desc: 'שילוב תצפית מדעית ורישום אומנותי מדויק.' },
+                        "כיתה ו'": { id: 'hv8', title: 'תכנות פייתון ובינה מלאכותית', teacher: 'עידן לוי', room: 'מעבדת מחשבים', domain: 'טכנולוגיה ורובוטיקה', desc: 'פרויקט אישי המשלב נתונים וקוד.' }
+                    }
+                }
+            ],
+            gifted_jh: [
+                {
+                    type: 'lesson', label: 'שיעור 1', time: '08:15–09:05',
+                    items: {
+                        "ז'-ח'": { id: 'jh1', title: 'למידת מכונה ופייתון מתקדם', teacher: 'איתי שרון', room: 'מעבדת מחשבים', domain: 'טכנולוגיה ורובוטיקה', desc: 'בניית מודלים חכמים וניתוח נתונים.' },
+                        "ט'": { id: 'jh2', title: 'פסיכולוגיה וחקר המוח', teacher: 'ד"ר נעמה לוי', room: 'אולם הרצאות', domain: 'רוח ויצירה', desc: 'מדעי המוח הקוגניטיביים וקבלת החלטות.' }
+                    }
+                },
+                {
+                    type: 'lesson', label: 'שיעור 2', time: '09:10–10:00',
+                    items: {
+                        "ז'-ח'": { id: 'jh3', title: 'פסיכולוגיה וחקר המוח', teacher: 'ד"ר נעמה לוי', room: 'אולם הרצאות', domain: 'רוח ויצירה', desc: 'ניסויים קלאסיים בפסיכולוגיה חברתית.' },
+                        "ט'": { id: 'jh4', title: 'למידת מכונה ופייתון מתקדם', teacher: 'איתי שרון', room: 'מעבדת מחשבים', domain: 'טכנולוגיה ורובוטיקה', desc: 'אתיקה ואלגוריתמים בעידן הבינה המלאכותית.' }
+                    }
+                },
+                { type: 'break', label: 'הפסקת אוכל וקפה', time: '10:00–10:30' },
+                {
+                    type: 'lesson', label: 'שיעור 3–4', time: '10:30–12:15',
+                    items: {
+                        "ז'-ח'": { id: 'jh5', title: 'אסטרופיזיקה וחורים שחורים', teacher: 'ד"ר דנה כהן', room: 'מצפה 1', domain: 'אסטרונומיה וחלל', desc: 'תורת היחסות, טלסקופים ותופעות קיצון ביקום.' },
+                        "ט'": { id: 'jh6', title: 'כלכלה התנהגותית ויזמות', teacher: 'דניאל בן-ארי', room: 'חדר 305', domain: 'מתמטיקה וחשיבה', desc: 'תורת המשחקים, משא ומתן ובניית מיזם.' }
+                    }
+                },
+                {
+                    type: 'lesson', label: 'שיעור 5', time: '12:20–13:30',
+                    items: {
+                        "ז'-ח'": { id: 'jh7', title: 'מעבדת מחקר בכימיה ופיזיקה', teacher: 'ד"ר מאיה פרץ', room: 'מעבדה 2', domain: 'מדעים וטבע', desc: 'סדנת עומק ניסויית באווירה אקדמית.' },
+                        "ט'": { id: 'jh8', title: 'פילוסופיה של המדע והאומנות', teacher: 'פרופ\' אביחי רז', room: 'ספרייה', domain: 'אומנות ויצירה', desc: 'דיון בין-תחומי על יצירתיות, מדע ומוסר.' }
+                    }
+                }
+            ]
+        };
+
+        let scheduleData = loadSchedules();
+        let activeTrack = 'excellent';
+        let viewMode = 'single';
+        let isEditMode = false;
+        let currentModalContext = null;
+
+        function loadSchedules() {
+            try {
+                const s = localStorage.getItem(STORAGE_KEY);
+                if (s) return JSON.parse(s);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+        }
+
+        function saveSchedules() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+                updateSavedIndicator();
+            } catch (e) {}
+        }
+
+        function updateSavedIndicator() {
+            const hasSaved = !!localStorage.getItem(STORAGE_KEY);
+            document.getElementById('saved-status-badge').classList.toggle('hidden', !hasSaved);
+            document.getElementById('reset-data-btn').classList.toggle('hidden', !hasSaved);
+        }
+
+        /* Background Controls */
+        function handleBgUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = document.getElementById('bg-image');
+                img.src = e.target.result;
+                img.style.opacity = '1';
+                showToast('תמונת הרקע עודכנה בהצלחה');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateScrimOpacity(val) {
+            document.documentElement.style.setProperty('--overlay-opacity', (val / 100).toFixed(2));
+        }
+
+        function togglePeekMode() {
+            document.body.classList.toggle('peek-mode');
+        }
+
+        /* Rendering */
+        function renderTrackTabs() {
+            const container = document.getElementById('track-tabs-container');
+            container.innerHTML = Object.values(TRACK_META).map(t => {
+                const active = t.id === activeTrack;
+                return `
+                    <button type="button" onclick="selectTrack('${t.id}')"
+                        class="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-sm font-bold transition-all ${active ? t.tabActive : t.tabIdle}">
+                        <span class="w-2.5 h-2.5 rounded-full ${active ? 'bg-slate-950/60' : t.dot}"></span>
+                        <span>${t.name}</span>
+                        <span class="text-xs font-medium opacity-80 hidden sm:inline">(${t.shortDay})</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderGroupFilterOptions() {
+            const select = document.getElementById('group-filter');
+            if (viewMode === 'weekly') {
+                select.classList.add('hidden');
+                return;
+            }
+            select.classList.remove('hidden');
+            const groups = TRACK_META[activeTrack].groups;
+            const prev = select.value;
+            select.innerHTML = `<option value="all" class="bg-slate-900">כל הקבוצות</option>` +
+                groups.map(g => `<option value="${g}" class="bg-slate-900">${g}</option>`).join('');
+            select.value = groups.includes(prev) ? prev : 'all';
+        }
+
+        function matchesFilters(item, domain, query) {
+            const dOk = domain === 'all' || item.domain === domain;
+            const q = query.trim().toLowerCase();
+            const qOk = !q ||
+                item.title.toLowerCase().includes(q) ||
+                item.teacher.toLowerCase().includes(q) ||
+                item.room.toLowerCase().includes(q);
+            return dOk && qOk;
+        }
+
+        function renderSchedule() {
+            const container = document.getElementById('schedule-content');
+            const domain = document.getElementById('subject-filter').value;
+            const groupFilter = document.getElementById('group-filter').value;
+            const query = document.getElementById('search-input').value;
+
+            if (viewMode === 'weekly') {
+                renderWeeklyView(container, domain, query);
+                return;
+            }
+
+            const meta = TRACK_META[activeTrack];
+            const rows = scheduleData[activeTrack];
+            const groups = groupFilter === 'all' ? meta.groups : [groupFilter];
+
+            document.getElementById('print-title').textContent = `מערכת שעות: ${meta.name} (${meta.dayLabel})`;
+            document.getElementById('print-subtitle').textContent = `שעות פעילות: ${meta.hours} · שנת הלימודים תשפ"ז`;
+
+            let matchCount = 0;
+            rows.forEach(r => {
+                if (r.type === 'lesson') {
+                    groups.forEach(g => { if (r.items[g] && matchesFilters(r.items[g], domain, query)) matchCount++; });
+                }
+            });
+
+            if (matchCount === 0 && (domain !== 'all' || query.trim() !== '')) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 rounded-2xl bg-slate-950/50 border border-white/10">
+                        <p class="font-display font-bold text-lg text-white mb-2">לא נמצאו שיעורים התואמים לסינון</p>
+                        <p class="text-sm text-slate-300 mb-4">נסו לשנות את מילת החיפוש או לנקות את הסינון.</p>
+                        <button type="button" onclick="clearFilters()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold hover:bg-amber-400">נקה סינון</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<div class="rounded-2xl border border-white/15 bg-slate-950/40 overflow-hidden">`;
+            html += `
+                <div class="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2" style="background: linear-gradient(90deg, transparent, ${meta.accent}22);">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full ${meta.dot}"></span>
+                        <h3 class="font-display font-bold text-lg text-white print-text-dark">${meta.name} — ${meta.dayLabel}</h3>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-200 px-3 py-1 rounded-full bg-white/10 border border-white/15 print-text-dark">${meta.hours}</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead class="bg-slate-950/50 border-b border-white/10 hidden md:table-header-group">
+                            <tr>
+                                <th class="py-3 px-4 text-xs font-bold text-slate-300 w-36 print-text-dark">שיעור ושעה</th>
+                                ${groups.map(g => `<th class="py-3 px-4 text-sm font-bold text-white print-text-dark">${g}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10">
+            `;
+
+            rows.forEach((row, rowIndex) => {
+                if (row.type === 'break') {
+                    html += `
+                        <tr class="bg-white/5 print-break-inside-avoid">
+                            <td colspan="${groups.length + 1}" class="py-2 px-4 text-center text-xs font-semibold text-slate-300 print-text-dark">
+                                ☕ ${row.label} · ${row.time}
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                const cells = groups.map(g => {
+                    const item = row.items[g];
+                    if (!item) return `<td class="p-3 text-center text-xs text-slate-500">—</td>`;
+                    const ok = matchesFilters(item, domain, query);
+                    return `
+                        <td class="p-3 align-top ${ok ? '' : 'opacity-25'}">
+                            <button type="button" onclick="openCourseModal('${activeTrack}', ${rowIndex}, '${g.replace(/'/g, "\\'")}')"
+                                class="w-full text-right p-3.5 rounded-2xl glass-card flex flex-col gap-2 ${isEditMode ? 'edit-mode-card' : ''}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${meta.badge}">${item.domain}</span>
+                                    <span class="text-[11px] text-slate-400 md:hidden">${g}</span>
+                                </div>
+                                <h4 class="font-display font-bold text-white text-base leading-snug print-text-dark">${item.title}</h4>
+                                <div class="flex items-center justify-between gap-2 text-xs text-slate-300 pt-1.5 border-t border-white/10 print-text-dark">
+                                    <span>${item.teacher}</span>
+                                    <span class="px-2 py-0.5 rounded-lg bg-white/10 text-slate-100 font-semibold print-text-dark">${item.room}</span>
+                                </div>
+                            </button>
+                        </td>
+                    `;
+                }).join('');
+
+                html += `
+                    <tr class="block md:table-row print-break-inside-avoid">
+                        <td class="block md:table-cell py-2.5 px-4 md:py-4 align-middle bg-white/5 md:bg-transparent">
+                            <div class="flex md:flex-col items-center md:items-start justify-between">
+                                <span class="font-display font-bold text-sm text-white print-text-dark">${row.label}</span>
+                                <span class="text-xs font-semibold text-slate-300 print-text-dark">${row.time}</span>
+                            </div>
+                        </td>
+                        ${cells}
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table></div></div>`;
+            container.innerHTML = html;
+        }
+
+        function renderWeeklyView(container, domain, query) {
+            document.getElementById('print-title').textContent = 'מבט שבועי מרוכז — מרכז מדע ודעת שלומי';
+            document.getElementById('print-subtitle').textContent = 'ראשון אחה"צ · שני בוקר · רביעי בוקר · חמישי בוקר';
+
+            const order = ['excellent', 'gifted_gd', 'gifted_hv', 'gifted_jh'];
+            let html = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">`;
+
+            order.forEach(tid => {
+                const meta = TRACK_META[tid];
+                const rows = scheduleData[tid];
+                const firstG = meta.groups[0];
+
+                html += `
+                    <div class="rounded-2xl border border-white/15 bg-slate-950/45 overflow-hidden flex flex-col">
+                        <div class="p-3.5 border-b border-white/10" style="background: ${meta.accent}24;">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-display font-bold text-white print-text-dark">${meta.name}</span>
+                                <button type="button" onclick="jumpToTrack('${tid}')" class="text-[11px] font-bold underline text-slate-200 hover:text-white no-print">מערכת מלאה</button>
+                            </div>
+                            <div class="text-xs text-slate-200/90 mt-0.5 print-text-dark">${meta.shortDay} · ${meta.hours}</div>
+                        </div>
+                        <div class="p-3 space-y-2 flex-1">
+                `;
+
+                rows.forEach((row, idx) => {
+                    if (row.type === 'break') {
+                        html += `<div class="py-1 px-2 rounded-lg bg-white/5 text-center text-[11px] text-slate-400">${row.label} (${row.time})</div>`;
+                        return;
+                    }
+                    const gKey = row.items[firstG] ? firstG : Object.keys(row.items)[0];
+                    const item = row.items[gKey];
+                    if (!item) return;
+                    const ok = matchesFilters(item, domain, query);
+
+                    html += `
+                        <button type="button" onclick="openCourseModal('${tid}', ${idx}, '${gKey.replace(/'/g, "\\'")}')"
+                            class="w-full text-right p-2.5 rounded-xl glass-card ${ok ? '' : 'opacity-25'} ${isEditMode ? 'edit-mode-card' : ''}">
+                            <div class="flex items-center justify-between text-[10px] text-slate-400 mb-0.5">
+                                <span>${row.time}</span><span>${item.room}</span>
+                            </div>
+                            <div class="font-display font-bold text-xs text-white leading-snug print-text-dark">${item.title}</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">${item.teacher}</div>
+                        </button>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function selectTrack(tid) {
+            activeTrack = tid;
+            if (viewMode === 'weekly') setViewMode('single');
+            else { renderTrackTabs(); renderGroupFilterOptions(); renderSchedule(); }
+        }
+
+        function jumpToTrack(tid) {
+            activeTrack = tid;
+            viewMode = 'single';
+            updateViewBtns();
+            document.getElementById('track-tabs-container').classList.remove('hidden');
+            renderTrackTabs();
+            renderGroupFilterOptions();
+            renderSchedule();
+            document.getElementById('schedules').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function jumpToWeekly() {
+            setViewMode('weekly');
+            document.getElementById('schedules').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            updateViewBtns();
+            document.getElementById('track-tabs-container').classList.toggle('hidden', mode === 'weekly');
+            renderGroupFilterOptions();
+            renderSchedule();
+        }
+
+        function updateViewBtns() {
+            const s = document.getElementById('view-single-btn');
+            const w = document.getElementById('view-weekly-btn');
+            s.className = viewMode === 'single'
+                ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm'
+                : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all';
+            w.className = viewMode === 'weekly'
+                ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm'
+                : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all';
+        }
+
+        function applyFilters() { renderSchedule(); }
+
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('subject-filter').value = 'all';
+            document.getElementById('group-filter').value = 'all';
+            renderSchedule();
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('edit-mode-btn');
+            document.getElementById('edit-mode-label').textContent = isEditMode ? 'מצב עריכה פעיל' : 'מצב עריכה מהירה';
+            document.getElementById('edit-mode-banner').classList.toggle('hidden', !isEditMode);
+            document.getElementById('add-lesson-btn').classList.toggle('hidden', !isEditMode);
+            btn.className = isEditMode
+                ? 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-indigo-400 bg-indigo-500 text-white shadow-lg transition-all'
+                : 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-indigo-400/40 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/35 transition-all';
+            renderSchedule();
+        }
+
+        function openCourseModal(trackId, rowIndex, groupName) {
+            const meta = TRACK_META[trackId];
+            const row = scheduleData[trackId][rowIndex];
+            const item = row.items[groupName];
+            if (!item) return;
+
+            currentModalContext = { mode: 'edit', trackId, rowIndex, groupName };
+            document.getElementById('modal-accent-bar').style.backgroundColor = meta.accent;
+            document.getElementById('modal-track-badge').textContent = `${meta.name} · ${meta.shortDay}`;
+            document.getElementById('modal-domain-badge').textContent = item.domain;
+            document.getElementById('modal-course-title').textContent = item.title;
+            document.getElementById('modal-time').textContent = row.time;
+            document.getElementById('modal-group').textContent = groupName;
+            document.getElementById('modal-teacher').textContent = item.teacher;
+            document.getElementById('modal-room').textContent = item.room;
+            document.getElementById('modal-desc').textContent = item.desc || 'אין תיאור נוסף.';
+
+            document.getElementById('modal-form-heading').textContent = 'עריכת שיעור';
+            document.getElementById('edit-title').value = item.title;
+            document.getElementById('edit-time').value = row.time;
+            document.getElementById('edit-room').value = item.room;
+            document.getElementById('edit-teacher').value = item.teacher;
+            document.getElementById('edit-domain').value = item.domain;
+            document.getElementById('edit-desc').value = item.desc || '';
+            document.getElementById('edit-group-wrapper').classList.add('hidden');
+            document.getElementById('delete-lesson-btn').classList.remove('hidden');
+            document.getElementById('inline-delete-confirm').classList.add('hidden');
+
+            document.getElementById('modal-view-content').classList.toggle('hidden', isEditMode);
+            document.getElementById('modal-edit-form').classList.toggle('hidden', !isEditMode);
+
+            const m = document.getElementById('course-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function openAddLessonModal() {
+            const meta = TRACK_META[activeTrack];
+            currentModalContext = { mode: 'add', trackId: activeTrack };
+            document.getElementById('modal-accent-bar').style.backgroundColor = meta.accent;
+            document.getElementById('modal-form-heading').textContent = `הוספת שיעור חדש — ${meta.name}`;
+            document.getElementById('edit-title').value = '';
+            document.getElementById('edit-time').value = '';
+            document.getElementById('edit-room').value = '';
+            document.getElementById('edit-teacher').value = '';
+            document.getElementById('edit-domain').value = 'אסטרונומיה וחלל';
+            document.getElementById('edit-desc').value = '';
+            document.getElementById('edit-group').innerHTML = meta.groups.map(g => `<option value="${g}" class="bg-slate-900">${g}</option>`).join('');
+            document.getElementById('edit-group-wrapper').classList.remove('hidden');
+            document.getElementById('delete-lesson-btn').classList.add('hidden');
+            document.getElementById('inline-delete-confirm').classList.add('hidden');
+
+            document.getElementById('modal-view-content').classList.add('hidden');
+            document.getElementById('modal-edit-form').classList.remove('hidden');
+
+            const m = document.getElementById('course-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function switchModalToEdit() {
+            document.getElementById('modal-view-content').classList.add('hidden');
+            document.getElementById('modal-edit-form').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('course-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            currentModalContext = null;
+        }
+
+        function saveCourseForm(e) {
+            e.preventDefault();
+            if (!currentModalContext) return;
+            const title = document.getElementById('edit-title').value.trim();
+            const time = document.getElementById('edit-time').value.trim();
+            const room = document.getElementById('edit-room').value.trim();
+            const teacher = document.getElementById('edit-teacher').value.trim();
+            const domain = document.getElementById('edit-domain').value;
+            const desc = document.getElementById('edit-desc').value.trim();
+
+            if (currentModalContext.mode === 'add') {
+                const { trackId } = currentModalContext;
+                const g = document.getElementById('edit-group').value;
+                const num = scheduleData[trackId].filter(r => r.type === 'lesson').length + 1;
+                scheduleData[trackId].push({
+                    type: 'lesson', label: `שיעור ${num}`, time,
+                    items: { [g]: { id: 'c-' + Date.now(), title, teacher, room, domain, desc } }
+                });
+                saveSchedules(); renderSchedule(); closeModal();
+                showToast('השיעור החדש נוסף בהצלחה');
+                return;
+            }
+
+            const { trackId, rowIndex, groupName } = currentModalContext;
+            const row = scheduleData[trackId][rowIndex];
+            row.time = time;
+            Object.assign(row.items[groupName], { title, room, teacher, domain, desc });
+            saveSchedules(); renderSchedule(); closeModal();
+            showToast('השינויים נשמרו');
+        }
+
+        function confirmDeleteInline() {
+            document.getElementById('inline-delete-confirm').classList.remove('hidden');
+        }
+
+        function executeDeleteLesson() {
+            if (!currentModalContext || currentModalContext.mode !== 'edit') return;
+            const { trackId, rowIndex, groupName } = currentModalContext;
+            delete scheduleData[trackId][rowIndex].items[groupName];
+            if (Object.keys(scheduleData[trackId][rowIndex].items).length === 0) {
+                scheduleData[trackId].splice(rowIndex, 1);
+            }
+            saveSchedules(); renderSchedule(); closeModal();
+            showToast('השיעור נמחק');
+        }
+
+        function confirmResetData() {
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function executeResetData() {
+            localStorage.removeItem(STORAGE_KEY);
+            scheduleData = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+            updateSavedIndicator(); renderSchedule(); closeResetModal();
+            showToast('המערכות שוחזרו לברירת המחדל');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        function toggleFaq(btn) {
+            const ans = btn.nextElementSibling;
+            const icon = btn.querySelector('svg');
+            const isOpen = !ans.classList.contains('hidden');
+            ans.classList.toggle('hidden', isOpen);
+            btn.setAttribute('aria-expanded', String(!isOpen));
+            icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('תודה! פנייתכם נשלחה בהצלחה (הדגמה)');
+        }
+
+        // Mobile menu
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+            document.getElementById('menu-icon-open').classList.toggle('hidden');
+            document.getElementById('menu-icon-close').classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(l => l.addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.add('hidden');
+            document.getElementById('menu-icon-open').classList.remove('hidden');
+            document.getElementById('menu-icon-close').classList.add('hidden');
+        }));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeModal(); closeResetModal(); }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSavedIndicator();
+            renderTrackTabs();
+            renderGroupFilterOptions();
+            renderSchedule();
+        });
+    </script>
+</body>
+</html>
